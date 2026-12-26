@@ -1,0 +1,220 @@
+#workspace:not(.view3d) #planes,
+.view3d :is(#overlay, #ruler-x, #ruler-y, .ruler-origin) {
+  display: none;
+}
+.view3d #stage {
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  cursor: grab;
+}
+.view3d #stage:active {
+  cursor: grabbing;
+}
+.view3d #canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  padding: 0;
+}
+.view3d #framebox {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: transparent;
+  box-shadow: none;
+  transform-origin: 0 0;
+  transform-style: preserve-3d;
+  transform: var(--camera);
+}
+.view3d #frame {
+  opacity: 0;
+  pointer-events: none;
+}
+#planes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.layer-face {
+  --hue: calc(143 + 31 * var(--depth));
+  --ink: hsl(var(--hue) 80% 60% / 0.72);
+  --outline: inset 0 0 0 var(--stroke) var(--ink);
+  --surface-color: hsl(var(--hue) 84% 55% / 0.055);
+  position: absolute;
+  pointer-events: auto;
+  transform-style: preserve-3d;
+  transform: translateZ(calc((var(--depth) - 1) * var(--gap)));
+  background: var(--surface-color);
+  box-shadow: var(--outline);
+}
+.layer-face.body-text:not(.selected, .over) {
+  --surface-color: transparent;
+  --outline: none;
+  --edge: 0px;
+}
+.layer-content {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color-scheme: light;
+}
+.layer-content > * {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+}
+.layer-text {
+  position: absolute;
+  white-space: pre;
+  width: max-content;
+  text-align: start;
+}
+.layer-content::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--outline);
+}
+.layer-face::before,
+.layer-face::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  background: hsl(var(--hue) 65% 46% / 0.48);
+}
+.layer-face::before {
+  width: 100%;
+  height: var(--edge);
+  left: 0;
+  top: 100%;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+.from-top .layer-face::before {
+  top: auto;
+  bottom: 100%;
+  transform-origin: bottom;
+  transform: rotateX(90deg);
+}
+.layer-face::after {
+  height: 100%;
+  width: var(--edge);
+  top: 0;
+  left: 100%;
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: hsl(var(--hue) 70% 37% / 0.52);
+}
+.from-left .layer-face::after {
+  left: auto;
+  right: 100%;
+  transform-origin: right;
+  transform: rotateY(-90deg);
+}
+.layer-face.selected,
+.layer-face.over {
+  --hue: 40;
+  --ink: #ffc551;
+  --surface-color: #ffb72a29;
+  --edge: var(--gap);
+  --outline:
+    inset 0 0 0 calc(2.5 * var(--stroke)) var(--ink), inset 0 0 0 calc(4 * var(--stroke)) #18222699;
+}
+.layer-face.over {
+  --hue: 166;
+  --ink: #60ffe2;
+  --surface-color: #16edbc40;
+}
+#layer-tools {
+  position: absolute;
+  inset: 12px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  font-size: 12px;
+}
+.layer-bar {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 9px;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--bg);
+  box-shadow: 0 2px 8px #12203314;
+  white-space: nowrap;
+  gap: 9px;
+}
+#layer-info {
+  color: var(--accent);
+}
+#layer-name,
+#layer-size,
+#layer-count {
+  font: 12px var(--mono);
+}
+#layer-name {
+  color: var(--text);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#layer-size {
+  color: var(--muted);
+}
+#layer-options {
+  pointer-events: auto;
+  padding: 4px 5px 4px 12px;
+  gap: 15px;
+}
+#layer-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--muted);
+}
+#layer-options input {
+  width: 100px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+#layer-count {
+  color: var(--accent);
+}
+#layer-reset {
+  background: var(--surface);
+}
+#layer-reset:hover {
+  background: var(--hover);
+}
+@container (max-width: 550px) {
+  #layer-reset span,
+  #layers svg {
+    display: none;
+  }
+  #layer-options {
+    gap: 8px;
+  }
+  #layer-options label {
+    gap: 4px;
+  }
+  #layer-options input {
+    width: 15cqw;
+  }
+}
+@container (max-width: 390px) {
+  #layer-options input {
+    width: 12cqw;
+  }
+  #layer-size {
+    display: none;
+  }
+}

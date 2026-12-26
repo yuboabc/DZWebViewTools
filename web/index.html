@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>DZWebView Inspector 0.2</title>
+    <link rel="icon" type="image/svg+xml" href="inspector.svg" />
+    <link rel="stylesheet" href="app.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header id="bar">
+      <div class="brand">
+        <img src="inspector.svg" width="28" height="28" alt="" draggable="false" />
+        <b>DZWebView</b><span>Inspector</span>
+      </div>
+      <button id="open" class="outline" title="选择模组文件夹 (Ctrl+O)">
+        <i data-i="FolderOpen"></i>打开项目
+      </button>
+      <div class="divider"></div>
+      <nav id="path" aria-label="文件路径"></nav>
+      <div id="saved"><i data-i="CheckCheck"></i><span>已同步</span></div>
+      <button id="undo" title="撤销文件修改 (Ctrl+Z)" disabled><i data-i="Undo2"></i></button>
+      <button id="redo" title="重做 (Ctrl+Shift+Z)" disabled><i data-i="Redo2"></i></button>
+      <div class="divider"></div>
+      <button id="help" title="操作说明 (?)"><i data-i="CircleHelp"></i></button>
+    </header>
+    <main>
+      <aside id="files">
+        <div class="toolbar">
+          <strong>项目文件</strong>
+          <div class="space"></div>
+          <button id="rescan" title="重新扫描目录"><i data-i="RefreshCw"></i></button>
+          <button id="collapse" title="全部折叠"><i data-i="ListCollapse"></i></button>
+        </div>
+        <label class="search"
+          ><i data-i="Search"></i
+          ><input
+            id="filter"
+            type="search"
+            spellcheck="false"
+            placeholder="查找文件"
+            aria-label="查找文件"
+          /><kbd>Ctrl P</kbd></label
+        >
+        <div id="tree" class="scroll"></div>
+        <div id="file-info"></div>
+      </aside>
+      <div class="handle" id="left-handle"></div>
+      <section id="preview">
+        <div class="toolbar" id="controls">
+          <button id="toggle-files" title="收起或展开文件树 (Ctrl+B)"><i data-i="PanelLeft"></i></button>
+          <button id="pick" title="检查元素 (Ctrl+Shift+C)" aria-pressed="true">
+            <i data-i="SquareDashedMousePointer"></i><span>检查</span>
+          </button>
+          <button id="layers" title="查看页面 3D 层级" aria-pressed="false" disabled>
+            <i data-i="Box"></i><span>3D</span>
+          </button>
+          <div class="space"></div>
+          <label class="select" title="选择视口分辨率">
+            <i data-i="Monitor"></i><span id="screen-label"></span><i data-i="ChevronDown"></i>
+            <select id="presets" aria-label="视口分辨率"></select>
+          </label>
+          <div id="dimensions">
+            <input
+              type="number"
+              min="240"
+              max="8192"
+              id="width"
+              value="1280"
+              aria-label="视口宽度"
+            /><span>×</span>
+            <input type="number" min="240" max="8192" id="height" value="800" aria-label="视口高度" />
+          </div>
+          <button id="swap" title="交换宽高"><i data-i="ArrowLeftRight"></i></button>
+          <div class="divider"></div>
+          <label class="select zoom" title="预览缩放"
+            ><span id="zoom-label">适应</span><i data-i="ChevronDown"></i>
+            <select id="zoom" aria-label="预览缩放">
+              <option value="0">适应窗口</option>
+              <option value="0.25">25%</option>
+              <option value="0.5">50%</option>
+              <option value="0.75">75%</option>
+              <option value="1">100%</option>
+              <option value="1.25">125%</option>
+              <option value="1.5">150%</option>
+              <option value="2">200%</option>
+            </select>
+          </label>
+          <div class="space"></div>
+          <button id="reload" title="从磁盘刷新预览 (Ctrl+R)"><i data-i="RotateCw"></i></button>
+          <button id="expand" title="专注预览 (F11)"><i data-i="Maximize"></i></button>
+        </div>
+        <div id="workspace">
+          <div class="ruler-origin" title="标尺单位为视口 CSS 像素">px</div>
+          <canvas id="ruler-x"></canvas><canvas id="ruler-y"></canvas>
+          <div id="stage">
+            <div id="canvas">
+              <div id="framebox" hidden>
+                <iframe id="frame" title="模组页面预览" sandbox="allow-same-origin"></iframe>
+                <div id="overlay"></div>
+                <div id="planes" aria-hidden="true"></div>
+              </div>
+              <div id="empty" hidden>
+                <i data-i="FileCode2"></i><strong>选择 HTML 页面开始预览</strong
+                ><span>可打开包含 .html 或 .htm 的模组源码目录</span>
+                <button class="outline" id="choose">打开项目</button>
+              </div>
+            </div>
+          </div>
+          <div id="layer-tools" hidden>
+            <div class="layer-bar" id="layer-info">
+              <i data-i="Layers"></i>
+              <strong id="layer-level"></strong>
+              <span id="layer-name"></span>
+              <span id="layer-size"></span>
+            </div>
+            <div class="layer-bar" id="layer-options">
+              <label>层间距<input id="layer-gap" type="range" min="10" max="200" value="100" /></label>
+              <label>
+                显示至<input id="layer-limit" type="range" min="0" max="1" value="1" />
+                <output id="layer-count" for="layer-limit"></output>
+              </label>
+              <button id="layer-reset" title="重置视角、缩放和图层">
+                <i data-i="RotateCcw"></i><span>复位</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <nav id="trail" aria-label="选中元素路径"></nav>
+      </section>
+      <div class="handle" id="right-handle"></div>
+      <aside id="debug">
+        <div class="toolbar tabs">
+          <button id="elements-tab" aria-selected="true"><i data-i="CodeXml"></i>元素</button>
+          <button id="network-tab" aria-selected="false">
+            <i data-i="Activity"></i>网络<span id="netcount"></span>
+          </button>
+          <div class="space"></div>
+          <button id="find" title="在元素树中查找 (Ctrl+F)"><i data-i="Search"></i></button>
+          <button id="edit" title="编辑为 HTML (F2)"><i data-i="SquarePen"></i></button>
+        </div>
+        <div id="network" hidden></div>
+        <section id="elements">
+          <div id="dom-panel">
+            <label class="search" id="dom-filter" hidden
+              ><i data-i="Search"></i
+              ><input
+                id="dom-search"
+                type="search"
+                placeholder="标签、文本或 CSS 选择器"
+                aria-label="查找元素" /><span id="matches"></span
+              ><button id="next" title="下一个匹配"><i data-i="ChevronDown"></i></button
+              ><button id="close-find" title="关闭查找"><i data-i="X"></i></button
+            ></label>
+            <div id="dom" class="scroll"></div>
+          </div>
+          <div id="split" class="handle"></div>
+          <section id="properties">
+            <div class="toolbar tabs">
+              <button id="styles-tab" aria-selected="true">样式</button>
+              <button id="computed-tab" aria-selected="false">计算值</button>
+              <div class="space"></div>
+              <label class="search"
+                ><i data-i="ListFilter"></i
+                ><input id="property-filter" type="search" placeholder="筛选属性" aria-label="筛选属性"
+              /></label>
+            </div>
+            <div class="scroll" id="styles"></div>
+          </section>
+        </section>
+      </aside>
+    </main>
+    <footer>
+      <span class="status"><i></i>本地预览</span>
+      <span class="foot-divider"></span>
+      <span id="hint" role="status">正在读取项目…</span>
+      <div class="space"></div>
+      <span id="location"></span><span class="foot-divider"></span>
+      <span>UTF-8</span>
+      <label title="应用 DayZ 排版默认值和可用的初始数据"
+        ><input type="checkbox" id="compat" checked /> DZWebView 适配</label
+      >
+    </footer>
+    <div id="node-menu" role="menu" hidden>
+      <button id="edit-html" role="menuitem" aria-label="编辑为 HTML">
+        <i data-i="CodeXml"></i><span>编辑为 HTML</span><kbd>F2</kbd>
+      </button>
+    </div>
+    <dialog id="guide">
+      <header>
+        <strong>DZWebView Inspector</strong>
+        <div class="space"></div>
+        <button id="dismiss" title="关闭"><i data-i="X"></i></button>
+      </header>
+      <article>
+        <h3>检查与编辑</h3>
+        <p>
+          从资源管理器或左侧文件树拖动 PNG 到项目文件夹，即可转换为
+          PAA。支持一次拖入多张图片，已有同名文件会保留。
+        </p>
+        <p>
+          打开模组源码目录，选择 HTML 文件。检查模式下点击预览选取元素，悬停查看盒模型、Flex 子项或 Grid
+          轨道。关闭检查可操作表单和滚动页面。
+        </p>
+        <p>
+          点击“3D”按 DOM 嵌套深度展开当前视口。文字、图片和元素背景显示在各自的图层上。
+          拖动旋转，Shift + 拖动平移，滚轮缩放。
+          调整层间距，或向左拖动“显示至”逐层隐藏子元素。单击图块可定位元素。
+          再次点击“3D”或按 Esc 返回平面预览。
+        </p>
+        <p>
+          双击预览中的文字，或双击元素树中的标签名、属性名、属性值和文字，即可原位修改。按 Enter
+          或移出焦点写回源文件，Esc 取消。模板文本会显示原始绑定表达式。
+        </p>
+        <p>
+          右键选择“编辑为 HTML”或按 F2，在元素树原行修改完整源码。Ctrl+Enter、Ctrl+S 或移出焦点保存，Esc
+          取消。
+        </p>
+        <p>
+          单击 CSS 数值后，用 ↑↓ 或在输入框上滚动滚轮微调。每次调整 1，按住 Shift 调整 10，按住
+          Alt 调整 0.1。像 padding 这样的多值属性只调整光标所在的一项。Enter 或移出焦点保存，Esc
+          取消。用顶栏箭头撤销或重做本次会话的修改。
+        </p>
+        <h3>预览范围</h3>
+        <p>
+          HTML 图片和 CSS 背景可以直接引用本地 PAA（DXT1、DXT5）。图片同时指定
+          data-dayz-src 和 src 时优先显示 PAA，加载失败时使用原图。
+        </p>
+        <p>
+          视口使用浏览器排版。DZWebView
+          适配会应用游戏默认样式和可读取的初始数据。脚本、游戏内回调、图集及动态列表需要 DayZ
+          宿主。仅打开可信项目，外链图片和样式会发起网络请求。
+        </p>
+        <p><kbd>Ctrl O</kbd> 打开项目　<kbd>Ctrl P</kbd> 查找文件　<kbd>Ctrl F</kbd> 查找元素</p>
+        <p><kbd>Ctrl Shift C</kbd> 检查　<kbd>Ctrl R</kbd> 重新加载　<kbd>F11</kbd> 专注预览</p>
+      </article>
+    </dialog>
+    <div id="toast" role="alert" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop stop-color="#13c3a0"/>
+      <stop offset=".5" stop-color="#008576"/>
+      <stop offset="1" stop-color="#035260"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8af9d5"/>
+      <stop offset=".5" stop-color="#0ba595"/>
+      <stop offset="1" stop-color="#033e50"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1">
+      <stop stop-color="#00675d"/>
+      <stop offset="1" stop-color="#003d4f"/>
+    </linearGradient>
+    <linearGradient id="frame" x1=".5" y1="0" x2=".5" y2="1">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c3faeb"/>
+    </linearGradient>
+    <linearGradient id="pointer" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#fffaac"/>
+      <stop offset="1" stop-color="#ffbe41"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="7" width="242" height="242" rx="55" fill="url(#tile)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M59 51H197Q220 51 220 74V155L168 201H59Q36 201 36 178V74Q36 51 59 51Z"
+        fill="#003941" opacity=".4"/>
+  <path d="M59 46H197Q220 46 220 69V150L168 196H59Q36 196 36 173V69Q36 46 59 46Z"
+        fill="url(#frame)"/>
+  <circle cx="60" cy="66" r="7" fill="#008776"/>
+  <circle cx="82" cy="66" r="7" fill="#008776"/>
+  <path d="M51 85H205V148L167 181H60Q51 181 51 172Z" fill="url(#glass)"/>
+  <path d="M82 101H144L140 117L100 150H132L128 166H66L70 150L110 117H78Z" fill="url(#frame)"/>
+  <path d="M147 126L228 151L200 164L229 193L209 213L180 184L167 212Z"
+        fill="#003e48" stroke="#003e48" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M147 122L228 147L200 160L229 189L209 209L180 180L167 208Z"
+        fill="url(#pointer)" stroke="#004550" stroke-width="8" stroke-linejoin="round"/>
+</svg>
